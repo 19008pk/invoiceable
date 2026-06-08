@@ -1,0 +1,47 @@
+{
+  "name": "@invoiceable/mobile",
+  "version": "1.0.0",
+  "description": "Invoiceable mobile application",
+  "private": true,
+  "main": "expo-router/build/index.js",
+  "scripts": {
+    "start": "expo start",
+    "android": "expo start --android",
+    "ios": "expo start --ios",
+    "web": "expo start --web",
+    "test": "jest",
+    "type-check": "tsc --noEmit",
+    "lint": "eslint . --ext .ts,.tsx",
+    "build:android": "eas build --platform android",
+    "build:ios": "eas build --platform ios"
+  },
+  "dependencies": {
+    "@invoiceable/api-client": "*",
+    "@invoiceable/domain": "*",
+    "@invoiceable/ui": "*",
+    "@invoiceable/sync": "*",
+    "expo": "^50.0.0",
+    "expo-router": "^3.4.0",
+    "expo-status-bar": "^1.11.1",
+    "expo-font": "^11.10.0",
+    "expo-splash-screen": "^0.26.4",
+    "react": "^19.0.0",
+    "react-native": "^0.73.0",
+    "react-native-screens": "^3.29.0",
+    "react-native-safe-area-context": "^4.8.0",
+    "axios": "^1.6.0",
+    "zustand": "^4.4.0",
+    "react-native-gesture-handler": "^2.14.0",
+    "@react-native-async-storage/async-storage": "^1.21.0",
+    "react-native-netinfo": "^11.1.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "@types/react-native": "^0.73.0",
+    "@typescript-eslint/eslint-plugin": "^6.0.0",
+    "@typescript-eslint/parser": "^6.0.0",
+    "eslint": "^8.0.0",
+    "jest": "^29.0.0",
+    "typescript": "^5.3.0"
+  }
+}

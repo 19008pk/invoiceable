@@ -1,56 +1,16 @@
 version: '3.9'
 
 services:
-  # Laravel API Application
-  app:
-    build:
-      context: .
-      dockerfile: Dockerfile
-      target: development
-    container_name: invoiceable_api
-    restart: unless-stopped
-    working_dir: /app
-    environment:
-      - APP_ENV=local
-      - APP_DEBUG=true
-      - APP_KEY=
-      - DB_CONNECTION=mysql
-      - DB_HOST=mysql
-      - DB_PORT=3306
-      - DB_DATABASE=invoiceable
-      - DB_USERNAME=invoiceable
-      - DB_PASSWORD=invoiceable
-      - CACHE_DRIVER=redis
-      - QUEUE_CONNECTION=redis
-      - SESSION_DRIVER=redis
-      - REDIS_HOST=redis
-      - REDIS_PASSWORD=null
-      - REDIS_PORT=6379
-    ports:
-      - "8000:8000"
-    expose:
-      - "8000"
-    volumes:
-      - ./apps/api:/app
-      - ./apps/api/storage:/app/storage
-      - ./apps/api/bootstrap/cache:/app/bootstrap/cache
-    networks:
-      - invoiceable
-    depends_on:
-      - mysql
-      - redis
-    command: sh -c "php artisan key:generate; php artisan serve --host=0.0.0.0 --port=8000"
-
-  # MySQL Database (Central Database)
+  # MySQL Database
   mysql:
-    image: mysql:8.4
-    container_name: invoiceable_mysql
+    image: mysql:8.0
+    container_name: invoiceable-mysql
     restart: unless-stopped
     environment:
-      MYSQL_ROOT_PASSWORD: root
-      MYSQL_DATABASE: invoiceable
-      MYSQL_USER: invoiceable
-      MYSQL_PASSWORD: invoiceable
+      MYSQL_DATABASE: ${DB_DATABASE:-invoiceable}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-root}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-invoiceable}
+      MYSQL_USER: ${DB_USERNAME:-invoiceable}
     ports:
       - "3307:3306"
     volumes:
@@ -58,64 +18,122 @@ services:
     networks:
       - invoiceable
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
-      interval: 10s
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u${DB_USERNAME:-invoiceable}", "-p${DB_PASSWORD:-invoiceable}"]
       timeout: 5s
       retries: 5
+      interval: 10s
 
-  # Redis Cache & Session Store
+  # Redis Cache
   redis:
     image: redis:7-alpine
-    container_name: invoiceable_redis
+    container_name: invoiceable-redis
     restart: unless-stopped
     ports:
-      - "6381:6379"
+      - "6380:6379"
     volumes:
       - redis_data:/data
     networks:
       - invoiceable
+    command: redis-server --appendonly yes
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
-      interval: 10s
       timeout: 5s
       retries: 5
+      interval: 10s
 
-  # Nginx Web Server (disabled for now - use app port 8000 instead)
-  # nginx:
-  #   image: nginx:alpine
-  #   container_name: invoiceable_nginx
-  #   restart: unless-stopped
-  #   ports:
-  #     - "80:80"
-  #     - "443:443"
-  #   volumes:
-  #     - ./docker/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
-  #     - ./docker/nginx/conf.d/dev.conf:/etc/nginx/conf.d/default.conf:ro
-  #     - ./apps/api/public:/app/public:ro
-  #   networks:
-  #     - invoiceable
-  #   depends_on:
-  #     - app
-  #   environment:
-  #     - NGINX_HOST=api.laravel
-  #     - NGINX_PORT=80
-
-  # phpMyAdmin for Database Management (Optional)
-  phpmyadmin:
-    image: phpmyadmin:latest
-    container_name: invoiceable_phpmyadmin
+  # Laravel API
+  api:
+    build:
+      context: ./apps/api
+      dockerfile: Dockerfile
+    container_name: invoiceable-api
     restart: unless-stopped
+    working_dir: /app
     environment:
-      PMA_HOST: mysql
-      PMA_USER: invoiceable
-      PMA_PASSWORD: invoiceable
-      PMA_ROOT_PASSWORD: root
+      APP_NAME: Invoiceable
+      APP_ENV: ${APP_ENV:-local}
+      APP_KEY: ${APP_KEY:-base64:qwerty1234567890}
+      APP_DEBUG: ${APP_DEBUG:-true}
+      APP_URL: ${APP_URL:-http://localhost:8000}
+
+      DB_CONNECTION: ${DB_CONNECTION:-mysql}
+      DB_HOST: mysql
+      DB_PORT: ${DB_PORT:-3306}
+      DB_DATABASE: ${DB_DATABASE:-invoiceable}
+      DB_USERNAME: ${DB_USERNAME:-invoiceable}
+      DB_PASSWORD: ${DB_PASSWORD:-invoiceable}
+
+      CACHE_DRIVER: redis
+      QUEUE_CONNECTION: redis
+      SESSION_DRIVER: cookie
+
+      REDIS_HOST: redis
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-null}
+      REDIS_PORT: 6379
     ports:
-      - "5050:80"
+      - "8000:8000"
+    volumes:
+      - ./apps/api:/app
+      - api_storage:/app/storage
+      - api_bootstrap:/app/bootstrap/cache
     networks:
       - invoiceable
     depends_on:
-      - mysql
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    command: >
+      sh -c "php artisan migrate --force &&
+             php artisan serve --host=0.0.0.0 --port=8000"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/v1/health"]
+      timeout: 5s
+      retries: 5
+      interval: 10s
+
+  # Next.js Web Application
+  web:
+    build:
+      context: ./apps/web
+      dockerfile: Dockerfile
+    container_name: invoiceable-web
+    restart: unless-stopped
+    environment:
+      NODE_ENV: ${NODE_ENV:-production}
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000/api}
+      NEXT_TELEMETRY_DISABLED: 1
+    ports:
+      - "3000:3000"
+    networks:
+      - invoiceable
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:3000"]
+      timeout: 5s
+      retries: 5
+      interval: 10s
+
+  # PhpMyAdmin (optional, for database management)
+  phpmyadmin:
+    image: phpmyadmin:5.2-apache
+    container_name: invoiceable-phpmyadmin
+    restart: unless-stopped
+    environment:
+      PMA_HOST: mysql
+      PMA_PORT: 3306
+      PMA_USER: ${DB_USERNAME:-invoiceable}
+      PMA_PASSWORD: ${DB_PASSWORD:-invoiceable}
+      PMA_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-root}
+    ports:
+      - "8080:80"
+    networks:
+      - invoiceable
+    depends_on:
+      mysql:
+        condition: service_healthy
 
 networks:
   invoiceable:
@@ -125,4 +143,10 @@ volumes:
   mysql_data:
     driver: local
   redis_data:
+    driver: local
+  api_storage:
+    driver: local
+  api_bootstrap:
+    driver: local
+  web_node_modules:
     driver: local

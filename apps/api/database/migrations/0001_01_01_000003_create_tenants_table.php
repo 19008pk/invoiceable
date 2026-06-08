@@ -14,7 +14,7 @@ return new class extends Migration
             $table->id();
             $table->string('name');
             $table->string('slug')->unique();
-            $table->string('status')->default(TenantStatus::Provisioning->value)->index();
+            $table->string('status')->default(TenantStatus::PROVISIONING->value)->index();
             $table->timestamp('provisioned_at')->nullable();
             $table->timestamp('failed_at')->nullable();
             $table->text('failure_reason')->nullable();
@@ -34,7 +34,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('tenant_id')->constrained()->cascadeOnDelete();
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
-            $table->string('role')->default(TenantUserRole::Owner->value);
+            $table->string('role')->default(TenantUserRole::OWNER->value);
             $table->boolean('is_active')->default(true);
             $table->timestamp('invited_at')->nullable();
             $table->timestamp('joined_at')->nullable();

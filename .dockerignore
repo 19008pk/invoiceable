@@ -1,0 +1,16 @@
+.git
+.gitignore
+.github
+.editorconfig
+.DS_Store
+docs
+SETUP.md
+ARCHITECTURE.md
+CONTRIBUTING.md
+PROJECT_SUMMARY.md
+DOCKER_SETUP.md
+README.md
+.env.local
+.env.*.local
+*.md
+LICENSE

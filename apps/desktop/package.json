@@ -1,0 +1,43 @@
+{
+  "name": "@invoiceable/desktop",
+  "version": "1.0.0",
+  "description": "Invoiceable desktop application",
+  "private": true,
+  "main": "dist/main.js",
+  "preload": "dist/preload.js",
+  "scripts": {
+    "dev": "concurrently \"npm:dev-vite\" \"npm:dev-electron\"",
+    "dev-vite": "vite",
+    "dev-electron": "wait-on http://localhost:5173 && electron .",
+    "build": "vite build && electron-builder",
+    "type-check": "tsc --noEmit",
+    "lint": "eslint src --ext ts,tsx"
+  },
+  "dependencies": {
+    "@invoiceable/api-client": "*",
+    "@invoiceable/domain": "*",
+    "@invoiceable/ui": "*",
+    "@invoiceable/sync": "*",
+    "electron-squirrel-startup": "^1.1.1",
+    "axios": "^1.6.0",
+    "zustand": "^4.4.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^4.0.0",
+    "@vitejs/plugin-basic-ssl": "^1.0.0",
+    "concurrently": "^8.2.0",
+    "electron": "^27.0.0",
+    "electron-builder": "^24.6.4",
+    "typescript": "^5.3.0",
+    "vite": "^5.0.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "wait-on": "^7.0.1",
+    "tailwindcss": "^3.3.0",
+    "postcss": "^8.4.31",
+    "autoprefixer": "^10.4.16"
+  }
+}

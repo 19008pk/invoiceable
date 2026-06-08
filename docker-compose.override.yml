@@ -3,24 +3,23 @@
 version: '3.9'
 
 services:
-  app:
+  api:
     environment:
       - APP_ENV=local
       - APP_DEBUG=true
       - TELESCOPE_ENABLED=true
-    ports:
-      - "8000:8000"
     volumes:
       - ./apps/api:/app
       - ./apps/api/storage:/app/storage
       - ./apps/api/bootstrap/cache:/app/bootstrap/cache
 
+  web:
+    environment:
+      - NODE_ENV=development
+
   mysql:
-    ports:
-      - "3307:3306"
     environment:
       MYSQL_ROOT_PASSWORD: root
 
   redis:
-    ports:
-      - "6381:6379"
+    command: redis-server --appendonly yes
