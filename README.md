@@ -25,5 +25,8 @@ This folder contains the product and engineering specification for Invoiceable, 
 - Frontend and client implementation should start with UI/UX, offline-first design, API, and sync engine design.
 - Release planning should use the roadmap, DevOps, security, and reporting documents as acceptance gates.
 
+## Application Code
+- [Laravel API](apps/api/README.md)
+
 ## Current Scope
 The MVP focuses on Laravel tenancy, database-per-tenant provisioning, authentication, business profile setup, customers, products/services, invoices, payments, reports, offline storage, sync, roles, and auditability. Inventory, accounting, tax/GST, analytics, and integrations are planned as later phases in the phased development plan.
