@@ -17,7 +17,7 @@ return [
     |
     */
 
-    'default' => env('DB_CONNECTION', 'sqlite'),
+    'default' => env('DB_CONNECTION', 'mysql'),
 
     /*
     |--------------------------------------------------------------------------
@@ -45,7 +45,7 @@ return [
         ],
 
         'tenant' => [
-            'driver' => env('TENANT_DB_CONNECTION', 'sqlite'),
+            'driver' => env('TENANT_DB_CONNECTION', 'mysql'),
             'url' => env('TENANT_DB_URL'),
             'host' => env('TENANT_DB_HOST', env('DB_HOST', '127.0.0.1')),
             'port' => env('TENANT_DB_PORT', env('DB_PORT', '3306')),

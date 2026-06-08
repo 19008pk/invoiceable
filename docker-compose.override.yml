@@ -1,0 +1,26 @@
+# Local Development Override
+# This file is only used in development. For production, use docker-compose.yml directly
+version: '3.9'
+
+services:
+  app:
+    environment:
+      - APP_ENV=local
+      - APP_DEBUG=true
+      - TELESCOPE_ENABLED=true
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./apps/api:/app
+      - ./apps/api/storage:/app/storage
+      - ./apps/api/bootstrap/cache:/app/bootstrap/cache
+
+  mysql:
+    ports:
+      - "3307:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+
+  redis:
+    ports:
+      - "6381:6379"
