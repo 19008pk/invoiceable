@@ -10,6 +10,7 @@ RUN apk add --no-cache \
     unzip \
     mysql-client \
     supervisor \
+    libzip-dev \
     && rm -rf /var/cache/apk/*
 
 # Install PHP extensions
@@ -17,10 +18,14 @@ RUN docker-php-ext-install \
     pdo \
     pdo_mysql \
     bcmath \
+    pcntl \
+    zip \
     && docker-php-ext-enable \
     pdo \
     pdo_mysql \
-    bcmath
+    bcmath \
+    pcntl \
+    zip
 
 # Install Redis PHP extension
 RUN apk add --no-cache --virtual .redis-build-deps \

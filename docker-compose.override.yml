@@ -1,5 +1,6 @@
 # Local Development Override
 # This file is only used in development. For production, use docker-compose.yml directly
+# HOT RELOAD ENABLED: Changes to source code are reflected instantly
 version: '3.9'
 
 services:
@@ -9,13 +10,36 @@ services:
       - APP_DEBUG=true
       - TELESCOPE_ENABLED=true
     volumes:
+      # Mount entire app directory for hot reload
       - ./apps/api:/app
       - ./apps/api/storage:/app/storage
       - ./apps/api/bootstrap/cache:/app/bootstrap/cache
+    command: >
+      sh -c "composer install --no-interaction &&
+             php artisan migrate --force &&
+             php artisan serve --host=0.0.0.0 --port=8000"
 
   web:
+    user: root
     environment:
       - NODE_ENV=development
+      - NEXT_PUBLIC_API_URL=http://localhost:8000/api/v1
+    volumes:
+      # Mount only source code files for hot reload
+      - ./apps/web/src:/app/src
+      - ./apps/web/public:/app/public
+      # Persist dependencies in named volume
+      - web_node_modules:/app/node_modules
+    command: >
+      sh -c "npm install --legacy-peer-deps &&
+             npm run dev"
+    # Lengthen health check timeout for development (dev server startup takes longer)
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:3000"]
+      timeout: 15s
+      start_period: 45s
+      retries: 5
+      interval: 10s
 
   mysql:
     environment:
@@ -23,3 +47,7 @@ services:
 
   redis:
     command: redis-server --appendonly yes
+
+volumes:
+  web_node_modules:
+    driver: local

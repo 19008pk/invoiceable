@@ -17,7 +17,7 @@ class TenantProvisioner
     {
         try {
             $tenant->update([
-                'status' => TenantStatus::Provisioning,
+                'status' => TenantStatus::PROVISIONING->value,
                 'failed_at' => null,
                 'failure_reason' => null,
             ]);
@@ -60,12 +60,12 @@ class TenantProvisioner
             ]);
 
             $tenant->update([
-                'status' => TenantStatus::Active,
+                'status' => TenantStatus::ACTIVE->value,
                 'provisioned_at' => now(),
             ]);
         } catch (Throwable $throwable) {
             $tenant->update([
-                'status' => TenantStatus::Failed,
+                'status' => TenantStatus::FAILED->value,
                 'failed_at' => now(),
                 'failure_reason' => $throwable->getMessage(),
             ]);

@@ -1,19 +1,25 @@
 'use client';
 
 import { FormEvent, useState } from 'react';
+import { useRouter } from 'next/navigation';
 
 export default function RegisterPage() {
+  const router = useRouter();
   const [formData, setFormData] = useState({
     name: '',
     email: '',
     password: '',
-    tenantName: '',
+    password_confirmation: '',
+    organization_name: '',
   });
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
+    setError(null);
     setLoading(true);
+
     try {
       const response = await fetch(
         `${process.env.NEXT_PUBLIC_API_URL}/auth/register`,
@@ -24,13 +30,18 @@ export default function RegisterPage() {
         }
       );
 
+      const data = await response.json();
+
       if (response.ok) {
-        const data = await response.json();
-        localStorage.setItem('token', data.token);
-        window.location.href = '/dashboard';
+        localStorage.setItem('api_token', data.data.api_token);
+        localStorage.setItem('user', JSON.stringify(data.data.user));
+        localStorage.setItem('tenant', JSON.stringify(data.data.tenant));
+        router.push('/dashboard');
       } else {
-        alert('Registration failed');
+        setError(data.message || 'Registration failed. Please try again.');
       }
+    } catch (err) {
+      setError('An error occurred. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -46,6 +57,11 @@ export default function RegisterPage() {
   return (
     <div className="bg-white rounded-lg shadow-lg p-8">
       <h1 className="text-2xl font-bold mb-6">Create Account</h1>
+      {error && (
+        <div className="mb-4 p-4 bg-red-50 border border-red-200 text-red-700 rounded-lg">
+          {error}
+        </div>
+      )}
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
           <label className="block text-sm font-medium mb-1">Name</label>
@@ -81,13 +97,24 @@ export default function RegisterPage() {
           />
         </div>
         <div>
+          <label className="block text-sm font-medium mb-1">Confirm Password</label>
+          <input
+            type="password"
+            name="password_confirmation"
+            value={formData.password_confirmation}
+            onChange={handleChange}
+            className="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600"
+            required
+          />
+        </div>
+        <div>
           <label className="block text-sm font-medium mb-1">
             Organization Name
           </label>
           <input
             type="text"
-            name="tenantName"
-            value={formData.tenantName}
+            name="organization_name"
+            value={formData.organization_name}
             onChange={handleChange}
             className="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600"
             required

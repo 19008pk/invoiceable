@@ -1,15 +1,20 @@
 'use client';
 
 import { FormEvent, useState } from 'react';
+import { useRouter } from 'next/navigation';
 
 export default function LoginPage() {
+  const router = useRouter();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
+    setError(null);
     setLoading(true);
+
     try {
       const response = await fetch(
         `${process.env.NEXT_PUBLIC_API_URL}/auth/login`,
@@ -20,13 +25,21 @@ export default function LoginPage() {
         }
       );
 
+      const data = await response.json();
+
       if (response.ok) {
-        const data = await response.json();
-        localStorage.setItem('token', data.token);
-        window.location.href = '/dashboard';
+        localStorage.setItem('api_token', data.data.api_token);
+        localStorage.setItem('user', JSON.stringify(data.data.user));
+        localStorage.setItem('tenants', JSON.stringify(data.data.tenants));
+        if (data.data.tenants.length > 0) {
+          localStorage.setItem('current_tenant', JSON.stringify(data.data.tenants[0]));
+        }
+        router.push('/dashboard');
       } else {
-        alert('Login failed');
+        setError(data.message || 'Login failed. Please try again.');
       }
+    } catch (err) {
+      setError('An error occurred. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -35,6 +48,11 @@ export default function LoginPage() {
   return (
     <div className="bg-white rounded-lg shadow-lg p-8">
       <h1 className="text-2xl font-bold mb-6">Login</h1>
+      {error && (
+        <div className="mb-4 p-4 bg-red-50 border border-red-200 text-red-700 rounded-lg">
+          {error}
+        </div>
+      )}
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
           <label className="block text-sm font-medium mb-1">Email</label>

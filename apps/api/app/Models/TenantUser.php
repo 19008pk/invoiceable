@@ -16,7 +16,7 @@ class TenantUser extends Model
     /** @use HasFactory<TenantUserFactory> */
     use HasFactory;
 
-    protected $connection = 'tenant';
+    protected $connection = 'mysql';
 
     protected function casts(): array
     {
